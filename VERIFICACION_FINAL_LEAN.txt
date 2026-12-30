@@ -1,0 +1,38 @@
+VERIFICACION FORMAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #1660 DE MILO
+=====================================================================
+
+Identificador del Índice Maestro : Teorema #1660
+Declaración Lean 4               : MILO.Cociente8181.filtro_factor
+Sección MILO                     : Sección 8.181
+Fuente original                  : FORMAL_N3/Cociente_8_181.lean (L61-L86)
+Carpeta del paquete              : 153_Teorema_1660_Filtro_Factor_Mod9
+Toolchain                        : leanprover/lean4:v4.36.0
+Modo de compilación              : Serie estricto (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+RESULTADO DE COMPILACIÓN (verificacion_lean_registro.txt):
+- Teorema1660FiltroFactorMod9.lean           : EXIT_CODE_1 = 0
+- Teorema1660FiltroFactorMod9Verificado.lean : EXIT_CODE_2 = 0
+- sorry / admit                              : 0
+- sorryAx                                    : 0
+- native_decide                              : 0 (no utilizado)
+
+AXIOMAS (#print axioms):
+1. MILO.Cociente8181.filtro_factor
+   -> [propext, Classical.choice, Quot.sound]
+2. MILO.Cociente8181.Verificado1660.motor_1_equivalencia_exacta_mod9
+   -> [propext, Classical.choice, Quot.sound]
+3. MILO.Cociente8181.Verificado1660.motor_2_puente_dicotomia_ab_eje_mixto
+   -> [propext, Classical.choice, Quot.sound]
+4. MILO.Cociente8181.Verificado1660.motor_3_residuos_exactos_mod9
+   -> [propext, Classical.choice, Quot.sound]
+5. MILO.Cociente8181.Verificado1660.motor_4_necesidad_hipotesis_y_testigos_exactos
+   -> [propext, Quot.sound]
+6. MILO.Cociente8181.Verificado1660.teorema_maestro_1660
+   -> [propext, Classical.choice, Quot.sound]
+
+VERIFICACIÓN INDEPENDIENTE EN SYMPY:
+- Enumeración exacta de los 81 pares (x, y) mod 9: 72 pares con 3 ∤ (x^2 + y^2),
+  todos con (x^2 - 3 y^2) mod 9 ∈ {1, 4, 6, 7} (0 pares en 0 mod 9).
+- 9 pares con 3 ∣ x y 3 ∣ y: todos dan 9 ∣ (x^2 - 3 y^2) y 9 ∣ (x^2 + y^2).
+- Testigos de necesidad verificados: (3, 3), (1, 1) con f = 9, y (3, 1) con a = 3.
+- Estado: SYMPY_ALL_OK.

@@ -1,0 +1,19 @@
+LEAN_ACTIVOS: 0
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== COMPILANDO Teorema1660FiltroFactorMod9.lean ===
+'MILO.Cociente8181.filtro_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+=== COMPILANDO Teorema1660FiltroFactorMod9Verificado.lean ===
+'MILO.Cociente8181.Verificado1660.motor_1_equivalencia_exacta_mod9' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Cociente8181.Verificado1660.motor_2_puente_dicotomia_ab_eje_mixto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Cociente8181.Verificado1660.motor_3_residuos_exactos_mod9' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Cociente8181.Verificado1660.motor_4_necesidad_hipotesis_y_testigos_exactos' depends on axioms: [propext,
+ Quot.sound]
+'MILO.Cociente8181.Verificado1660.teorema_maestro_1660' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0

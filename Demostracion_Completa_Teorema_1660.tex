@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\medskip\noindent\textbf{Tabla~\thetablacnt:} #1\par\smallskip
+}
+
+\title{\textbf{Demostraci\'on completa del Teorema \#1660 de MILO:\\
+Obstrucci\'on local m\'odulo $9$ para $x^2 - 3 y^2$ y filtro de factorizaci\'on\\
+(\texttt{MILO.Cociente8181.filtro\_factor})}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima, UTC$-5$)}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on completa, paso a paso y autocontenida del \textbf{Teorema~\#1660} del \'Indice Maestro del proyecto MILO (\path{MILO.Cociente8181.filtro_factor}), procedente de \path{FORMAL_N3/Cociente_8_181.lean} (Secci\'on~8.181, l\'ineas~61--86). En el marco del problema del cuadrado m\'agico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, distintos y primitivos con las ocho sumas m\'agicas iguales a $3 E$), dentro del Nivel~3 ($N_3$, $\omega(E) = 3$), la Secci\'on~8.181 estudia el cociente $k$ definido por $a b = G k$ ($a = m + F n$, $b = m - F n$) en la orientaci\'on mixta de $c = 2$ y demuestra el filtro $9 \nmid k$ a partir de las identidades de evaluaci\'on en $\pm F n$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1660.}
+Sean $a, b, L, f, x, y \in \mathbb{Z}$. Si se cumplen simult\'aneamente
+\[
+  9 \mid a, \qquad a b = f L (x^2 - 3 y^2), \qquad \mathrm{IsCoprime}(9, f L), \qquad 3 \nmid (x^2 + y^2),
+\]
+entonces se obtiene una contradicci\'on (\path{False}).
+
+Adem\'as del Teorema~\#1660, demostramos cuatro motores estructurales certificados en \path{Teorema1660FiltroFactorMod9Verificado.lean}:
+\begin{itemize}
+  \item \textbf{Motor 1 (\path{motor_1_equivalencia_exacta_mod9}):} equivalencia exacta $9 \mid (x^2 - 3 y^2) \iff (3 \mid x \land 3 \mid y)$ y corolario fuerte $9 \mid (x^2 - 3 y^2) \Rightarrow 9 \mid (x^2 + y^2)$.
+  \item \textbf{Motor 2 (\path{motor_2_puente_dicotomia_ab_eje_mixto}):} cierre de la dicotom\'ia $9 \mid a \lor 9 \mid b$ desde las dos identidades simult\'aneas de la Secci\'on~8.181.
+  \item \textbf{Motor 3 (\path{motor_3_residuos_exactos_mod9}):} clasificaci\'on completa de los $81$ pares $(x, y) \in (\mathbb{Z}/9\mathbb{Z})^2$: si $3 \nmid (x^2 + y^2)$, entonces $(x^2 - 3 y^2) \bmod 9 \in \{1, 4, 6, 7\}$.
+  \item \textbf{Motor 4 (\path{motor_4_necesidad_hipotesis_y_testigos_exactos}):} tres contraejemplos exactos demostrando la necesidad estricta de $3 \nmid (x^2 + y^2)$, de $\mathrm{IsCoprime}(9, f L)$ y de $9 \mid a$ frente a $3 \mid a$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#1660 y sus cuatro motores cierran de manera incondicional la obstrucci\'on local m\'odulo $9$ sobre $x^2 - 3 y^2$ y su aplicaci\'on al filtro $9 \nmid k$ en la Secci\'on~8.181. No cierran por s\'i solos las subfamilias abiertas A/B/C donde las desigualdades estrictas sobreviven, ni el cierre global de $N_3$, ni el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Lema de primalidad m\'odulo $3$ y obstrucci\'on \texttt{sin\_nueve}}
+
+\noindent\textbf{Lema 1.1 (\path{tres}).}
+Para todo $x \in \mathbb{Z}$, si $3 \mid x^2$, entonces $3 \mid x$.
+
+\emph{Demostraci\'on.}
+De $3 \mid x^2$ se deduce $x^2 \bmod 3 = 0$. Usando $(x \cdot x) \bmod 3 = ((x \bmod 3)(x \bmod 3)) \bmod 3$ y analizando las tres clases residuales $x \bmod 3 \in \{0, 1, 2\}$:
+\begin{itemize}
+  \item si $x \bmod 3 = 1$, entonces $x^2 \bmod 3 = 1 \neq 0$;
+  \item si $x \bmod 3 = 2$, entonces $x^2 \bmod 3 = 4 \bmod 3 = 1 \neq 0$.
+\end{itemize}
+Por tanto necesariamente $x \bmod 3 = 0$, es decir $3 \mid x$. \hfill $\square$
+
+\medskip
+\noindent\textbf{Lema 1.2 (\path{sin_nueve}).}
+Para cualesquiera $x, y \in \mathbb{Z}$, si $3 \nmid (x^2 + y^2)$, entonces $9 \nmid (x^2 - 3 y^2)$.
+
+\emph{Demostraci\'on.}
+Supongamos por contradicci\'on que existe $a \in \mathbb{Z}$ tal que $x^2 - 3 y^2 = 9 a$. Entonces
+\[
+  x^2 = 3 (3 a + y^2),
+\]
+luego $3 \mid x^2$. Por el Lema~1.1 existe $b \in \mathbb{Z}$ con $x = 3 b$. Sustituyendo en $x^2 - 3 y^2 = 9 a$ resulta $9 b^2 - 3 y^2 = 9 a$, y dividiendo por $3$ obtenemos
+\[
+  y^2 = 3 (b^2 - a),
+\]
+de modo que $3 \mid y^2$. Aplicando de nuevo el Lema~1.1 resulta $3 \mid y$. As\'i tanto $x^2$ como $y^2$ son m\'ultiplos de $3$, luego $3 \mid (x^2 + y^2)$, en contradicci\'on con la hip\'otesis $3 \nmid (x^2 + y^2)$. \hfill $\square$
+
+\section{Paso 2: Demostraci\'on del Teorema \#1660 (\texttt{filtro\_factor}) y Motor~1}
+
+\noindent\textbf{Demostraci\'on del Teorema \#1660.}
+Supongamos $9 \mid a$, $a b = f L (x^2 - 3 y^2)$, $\mathrm{IsCoprime}(9, f L)$ y $3 \nmid (x^2 + y^2)$.
+\begin{enumerate}
+  \item Como $9 \mid a$, tambi\'en $9 \mid a b$.
+  \item Por la igualdad $a b = f L (x^2 - 3 y^2)$, resulta $9 \mid f L (x^2 - 3 y^2)$.
+  \item Como $\mathrm{IsCoprime}(9, f L)$, el lema de Euclides generalizado (\path{IsCoprime.dvd_of_dvd_mul_left}) elimina el factor coprimo $f L$ y entrega $9 \mid (x^2 - 3 y^2)$.
+  \item Esto contradice directamente el Lema~1.2 (\path{sin_nueve}), concluyendo \path{False}. \hfill $\square$
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Demostraci\'on del Motor~1 (\path{motor_1_equivalencia_exacta_mod9}).}
+La implicaci\'on $9 \mid (x^2 - 3 y^2) \Rightarrow (3 \mid x \land 3 \mid y)$ ya fue probada en el Lema~1.2. Rec\'iprocamente, si $x = 3 b$ e $y = 3 c$, entonces
+\[
+  x^2 - 3 y^2 = (3 b)^2 - 3 (3 c)^2 = 9 (b^2 - 3 c^2),
+\]
+luego $9 \mid (x^2 - 3 y^2)$. M\'as a\'un, en tal caso
+\[
+  x^2 + y^2 = (3 b)^2 + (3 c)^2 = 9 (b^2 + c^2),
+\]
+por lo que $9 \mid (x^2 - 3 y^2)$ implica en realidad el fortalecimiento $9 \mid (x^2 + y^2)$ (no solo $3 \mid (x^2 + y^2)$). \hfill $\square$
+
+\section{Paso 3: Origen algebraico de las identidades de 8.181 y puente de dicotom\'ia (Motor~2)}
+
+En la Secci\'on~8.181, la ecuaci\'on del primer eje en la orientaci\'on mixta de $c = 2$ viene dada por
+\[
+  P^2 m^2 = F^2 C^2 + 2 F m D I,
+\]
+con $C = x u - y v$, $D = x v + y u$, $I n = x v - y u$ y $P^2 n^2 = (2 y v)^2 + (I n)^2$. Evaluando el polinomio cuadr\'atico $f(t) = P^2 t^2 - 2 F D I t - F^2 C^2$ en $t = \pm F n$ y restando $f(m) = 0$ se obtienen las identidades algebraicas exactas (certificadas como \path{evaluacion} y \path{par} en \path{Cociente_8_181.lean}):
+\begin{align*}
+  (m + F n)\bigl(P^2 (m - F n) - 2 F D I\bigr)
+    &= P^2 m^2 - 2 F m D I - F^2 \bigl(P^2 n^2 + 2 D (I n)\bigr) \\
+    &= F^2 (x^2 + y^2)(u^2 - 3 v^2), \\
+  (m - F n)\bigl(P^2 (m + F n) - 2 F D I\bigr)
+    &= P^2 m^2 - 2 F m D I - F^2 \bigl(P^2 n^2 - 2 D (I n)\bigr) \\
+    &= F^2 (u^2 + v^2)(x^2 - 3 y^2).
+\end{align*}
+Poniendo $a = m + F n$, $b = m - F n$, $c_1 = P^2 b - 2 F D I$, $c_2 = P^2 a - 2 F D I$, $f_1 = f_2 = F^2$, $E_1 = x^2 + y^2$ y $E_2 = u^2 + v^2$, el par $(a, b)$ satisface simult\'aneamente
+\[
+  a c_1 = f_1 E_1 (u^2 - 3 v^2), \qquad b c_2 = f_2 E_2 (x^2 - 3 y^2).
+\]
+Bajo las hip\'otesis $\mathrm{IsCoprime}(9, f_1 E_1)$, $\mathrm{IsCoprime}(9, f_2 E_2)$, $3 \nmid (u^2 + v^2)$ y $3 \nmid (x^2 + y^2)$:
+\begin{itemize}
+  \item si $9 \mid a$, aplicamos el Teorema~\#1660 a $(a, c_1, E_1, f_1, u, v)$ y obtenemos \path{False};
+  \item si $9 \mid b$, aplicamos el Teorema~\#1660 a $(b, c_2, E_2, f_2, x, y)$ y obtenemos \path{False}.
+\end{itemize}
+En consecuencia, la disyunci\'on $9 \mid a \lor 9 \mid b$ es imposible. Dado que en la Secci\'on~8.181 se tiene $a b = G k$ con $3 \nmid G$ y $3$ divide a lo sumo a uno de $a, b$ (pues si $3 \mid a$ y $3 \mid b$, entonces $3 \mid 2 m$ y $3 \mid 2 F n$, lo que forzar\'ia $3 \mid C$ y $3 \mid H$, imposible), el cierre de $9 \mid a \lor 9 \mid b$ fuerza incondicionalmente $9 \nmid k$. Esto demuestra el \textbf{Motor~2}. \hfill $\square$
+
+\section{Paso 4: Clasificaci\'on exhaustiva de los $81$ pares m\'odulo $9$ (Motor~3)}
+
+Para cualesquiera $x, y \in \mathbb{Z}$, escribimos $x = 9 q_x + r_x$ e $y = 9 q_y + r_y$ con $r_x = x \bmod 9 \in \{0, \dots, 8\}$ y $r_y = y \bmod 9 \in \{0, \dots, 8\}$. Desarrollando algebraicamente se obtiene la identidad exacta
+\[
+  x^2 - 3 y^2 = (r_x^2 - 3 r_y^2) + 9 \bigl(9 q_x^2 + 2 q_x r_x - 27 q_y^2 - 6 q_y r_y\bigr),
+\]
+luego $(x^2 - 3 y^2) \bmod 9 = (r_x^2 - 3 r_y^2) \bmod 9$. Adem\'as, si $r_x \equiv 0 \pmod 3$ y $r_y \equiv 0 \pmod 3$, entonces $3 \mid x$ y $3 \mid y$, lo cual implicar\'ia $3 \mid (x^2 + y^2)$, contradiciendo la hip\'otesis $3 \nmid (x^2 + y^2)$.
+
+Evaluando los $81$ pares $(r_x, r_y) \in \{0, \dots, 8\}^2$:
+\begin{itemize}
+  \item $9$ pares cumplen $3 \mid r_x \land 3 \mid r_y$ (descartados por $3 \nmid (x^2 + y^2)$);
+  \item $18$ pares cumplen $3 \mid r_x \land 3 \nmid r_y$, dando $r_x^2 - 3 r_y^2 \equiv 0 - 3 \cdot 1 \equiv 6 \pmod 9$;
+  \item $54$ pares cumplen $3 \nmid r_x$ ($r_x^2 \bmod 9 \in \{1, 4, 7\}$) y $3 r_y^2 \bmod 9 \in \{0, 3\}$, cuya resta m\'odulo $9$ pertenece siempre a $\{1, 4, 7\}$ ($18$ pares en cada clase $1, 4, 7$).
+\end{itemize}
+En todos los $72$ pares v\'alidos resulta $(x^2 - 3 y^2) \bmod 9 \in \{1, 4, 6, 7\}$, demostrando el \textbf{Motor~3} y confirmando que $v_3(x^2 - 3 y^2) \in \{0, 1\}$. La Tabla~1 presenta la distribuci\'on exacta de los $81$ pares $(r_x, r_y) \in (\mathbb{Z}/9\mathbb{Z})^2$ agrupados por clases de $r_x \bmod 9$ y $r_y \bmod 3$.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{l l r r r}
+\hline
+\textbf{Clase de $r_x \bmod 9$} & \textbf{Clase de $r_y \bmod 3$} & \textbf{$r_x^2 \bmod 9$} & \textbf{Pares} & \textbf{$(r_x^2 - 3 r_y^2) \bmod 9$} \\
+\hline
+$r_x \in \{0, 3, 6\}$ & $r_y \in \{0, 3, 6\}$ & $0$ & $9$  & $0$ (excluido: $9 \mid x^2 + y^2$) \\
+$r_x \in \{0, 3, 6\}$ & $r_y \in \{1, 2, 4, 5, 7, 8\}$ & $0$ & $18$ & $6$ ($v_3 = 1$) \\
+$r_x \in \{1, 8\}$ & $r_y \in \{0, 3, 6\}$ & $1$ & $6$  & $1$ ($v_3 = 0$) \\
+$r_x \in \{1, 8\}$ & $r_y \in \{1, 2, 4, 5, 7, 8\}$ & $1$ & $12$ & $7$ ($v_3 = 0$) \\
+$r_x \in \{2, 7\}$ & $r_y \in \{0, 3, 6\}$ & $4$ & $6$  & $4$ ($v_3 = 0$) \\
+$r_x \in \{2, 7\}$ & $r_y \in \{1, 2, 4, 5, 7, 8\}$ & $4$ & $12$ & $1$ ($v_3 = 0$) \\
+$r_x \in \{4, 5\}$ & $r_y \in \{0, 3, 6\}$ & $7$ & $6$  & $7$ ($v_3 = 0$) \\
+$r_x \in \{4, 5\}$ & $r_y \in \{1, 2, 4, 5, 7, 8\}$ & $7$ & $12$ & $4$ ($v_3 = 0$) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Clasificaci\'on completa de los $81$ pares $(r_x, r_y) \in (\mathbb{Z}/9\mathbb{Z})^2$: $9$ pares en $0 \bmod 9$ (todos con $9 \mid x^2 + y^2$) y $72$ pares v\'alidos repartidos en $18$ de cada clase $\{1, 4, 6, 7\} \pmod 9$.}
+\end{center}
+\hfill $\square$
+
+\section{Paso 5: Necesidad de hip\'otesis y testigos exactos (Motor~4)}
+
+Comprobamos directamente en aritm\'etica exacta los tres contraejemplos del \textbf{Motor~4}:
+\begin{enumerate}
+  \item \textbf{Omisi\'on de $3 \nmid (x^2 + y^2)$:} sean $x = 3$, $y = 3$, $a = 9$, $b = -2$, $f = 1$, $L = 1$. Entonces $9 \mid 9$, $\mathrm{IsCoprime}(9, 1 \cdot 1)$ (con $0 \cdot 9 + 1 \cdot 1 = 1$), y
+  \[
+    a b = 9 \cdot (-2) = -18 = 1 \cdot 1 \cdot (9 - 27) = f L (x^2 - 3 y^2).
+  \]
+  \item \textbf{Omisi\'on de $\mathrm{IsCoprime}(9, f L)$:} sean $x = 1$, $y = 1$, $a = 9$, $b = -2$, $f = 9$, $L = 1$. Entonces $x^2 + y^2 = 2$ (luego $3 \nmid (x^2 + y^2)$), $9 \mid 9$, y
+  \[
+    a b = 9 \cdot (-2) = -18 = 9 \cdot 1 \cdot (1 - 3) = f L (x^2 - 3 y^2).
+  \]
+  \item \textbf{Debilitamiento de $9 \mid a$ a $3 \mid a$:} sean $x = 3$, $y = 1$, $a = 3$, $b = 2$, $f = 1$, $L = 1$. Entonces $x^2 + y^2 = 10$ (luego $3 \nmid (x^2 + y^2)$), $3 \mid 3$, $\mathrm{IsCoprime}(9, 1 \cdot 1)$, y
+  \[
+    a b = 3 \cdot 2 = 6 = 1 \cdot 1 \cdot (9 - 3) = f L (x^2 - 3 y^2).
+  \]
+\end{enumerate}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete consta de dos archivos Lean~4.36.0 + Mathlib compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item \path{Teorema1660FiltroFactorMod9.lean} (\path{EXIT_CODE_1 = 0}): extracto autocontenido de \path{tres}, \path{sin_nueve} y \path{filtro_factor}.
+  \item \path{Teorema1660FiltroFactorMod9Verificado.lean} (\path{EXIT_CODE_2 = 0}): los cuatro motores estructurales y el ensamblaje \path{teorema_maestro_1660}.
+\end{itemize}
+
+Todas las pruebas contienen cero \path{sorry}, cero \path{sorryAx} y no emplean \path{native_decide}. La Tabla~2 sintetiza los axiomas exactos certificados en \path{verificacion_lean_registro.txt}.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{6.6cm} p{6.8cm}}
+\hline
+\textbf{Declaraci\'on certificada} & \textbf{Axiomas reportados por Lean 4.36.0} \\
+\hline
+\path{filtro_factor} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_1_equivalencia_exacta_mod9} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_2_puente_dicotomia_ab_eje_mixto} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_3_residuos_exactos_mod9} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_4_necesidad_hipotesis_y_testigos_exactos} & \path{[propext, Quot.sound]} \\
+\path{teorema_maestro_1660} & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen de axiomas certificados en \path{verificacion_lean_registro.txt} (\path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, $0$ \path{sorry}, $0$ \path{sorryAx}).}
+\end{center}
+
+\noindent\textbf{Cierre expl\'icito de alcance.}
+El Teorema~\#1660 y \path{teorema_maestro_1660} certifican incondicionalmente la obstrucci\'on local m\'odulo $9$ para $x^2 - 3 y^2$, su clasificaci\'on completa sobre los $81$ pares de $(\mathbb{Z}/9\mathbb{Z})^2$, la necesidad estricta de cada hip\'otesis y su transferencia al filtro $9 \nmid k$ en la Secci\'on~8.181. Permanecen abiertos fuera de este teorema las subfamilias A/B/C donde las desigualdades estrictas sobreviven, el cierre global de $N_3$ y el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\end{document}
